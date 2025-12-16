@@ -23,14 +23,14 @@ export function useGameSounds() {
     loop.current?.dispose();
     musicVolume.current?.dispose();
 
-    musicVolume.current = new Tone.Volume(-20).toDestination();
+    musicVolume.current = new Tone.Volume(0).toDestination();
 
     synths.current.shoot = new Tone.NoiseSynth({
       noise: { type: 'white' },
-      envelope: { attack: 0.005, decay: 0.2, sustain: 0, release: 0.15 },
+      envelope: { attack: 0.005, decay: 0.1, sustain: 0, release: 0.1 },
     }).toDestination();
     if(synths.current.shoot) {
-        synths.current.shoot.volume.value = -10;
+        synths.current.shoot.volume.value = -20;
     }
     
     synths.current.burst = new Tone.NoiseSynth({
@@ -65,13 +65,13 @@ export function useGameSounds() {
     synths.current.swap.volume.value = -10;
 
     const melody = [
-      {'time': '0:0', 'note': ['C4', 'E4', 'G4'], 'dur': '8n'},
-      {'time': '0:1', 'note': ['G4', 'B4', 'D5'], 'dur': '8n'},
-      {'time': '0:2', 'note': ['E4', 'G4', 'B4'], 'dur': '8n'},
-      {'time': '0:3', 'note': ['D4', 'F#4', 'A4'], 'dur': '8n'},
-      {'time': '1:0', 'note': ['C4', 'E4', 'G4'], 'dur': '8n'},
-      {'time': '1:1', 'note': ['G4', 'B4', 'D5'], 'dur': '8n'},
-      {'time': '1:2', 'note': ['A4', 'C5', 'E5'], 'dur': '4n'},
+        {'time': '0:0', 'note': ['C4', 'E4'], 'dur': '8n'},
+        {'time': '0:1', 'note': ['G4', 'B4'], 'dur': '8n'},
+        {'time': '0:2', 'note': ['E4', 'G4'], 'dur': '8n'},
+        {'time': '0:3', 'note': ['D4', 'F#4'], 'dur': '8n'},
+        {'time': '1:0', 'note': ['C4', 'E4'], 'dur': '8n'},
+        {'time': '1:1', 'note': ['G4', 'B4'], 'dur': '8n'},
+        {'time': '1:2', 'note': ['A4', 'C5'], 'dur': '4n'},
     ];
     
     loop.current = new Tone.Sequence((time, {note, dur}) => {
@@ -100,7 +100,7 @@ export function useGameSounds() {
 
   const playShootSound = useCallback(() => {
     initAudio().then(() => {
-        synths.current.shoot?.triggerAttackRelease('8n');
+        synths.current.shoot?.triggerAttack();
     });
   }, [initAudio]);
 
@@ -159,7 +159,7 @@ export function useGameSounds() {
 
   const setMusicVolume = useCallback((volume: number) => {
       if (musicVolume.current) {
-          musicVolume.current.volume.value = volume === -Infinity ? -Infinity : -20 + volume * 20;
+          musicVolume.current.volume.value = volume;
       }
   }, []);
 
