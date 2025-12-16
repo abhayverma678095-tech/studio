@@ -28,14 +28,14 @@ export default function Game() {
   const [nextBubbleColor, setNextBubbleColor] = useState<string>('');
   const [launcherAngle, setLauncherAngle] = useState<number>(0);
   const [score, setScore] = useState<number>(0);
-  const [gameState, setGameState] = useState<'loading' | 'ready' | 'shooting' | 'gameOver' | 'timeOver' | 'win'>('loading');
+  const [gameState, setGameState] = useState<'prestart' | 'loading' | 'ready' | 'shooting' | 'gameOver' | 'timeOver' | 'win'>('prestart');
   const [floatingScores, setFloatingScores] = useState<FloatingScore[]>([]);
   const [timeLeft, setTimeLeft] = useState(GAME_DURATION);
 
   const gameAreaRef = useRef<HTMLDivElement>(null);
   const animationFrameId = useRef<number>();
   const timerIntervalId = useRef<NodeJS.Timeout>();
-  const { playShootSound, playBurstSound, playGameOverSound } = useGameSounds();
+  const { playShootSound, playBurstSound, playGameOverSound, playStartSound, stopMusic, playMusic } = useGameSounds();
 
   const clearTimer = () => {
     if (timerIntervalId.current) {
@@ -44,8 +44,9 @@ export default function Game() {
     }
   }
 
-  const restartGame = useCallback(() => {
-    clearTimer();
+  const startGame = useCallback(() => {
+    playStartSound();
+    playMusic();
     setGameState('loading');
     setScore(0);
     setFloatingScores([]);
@@ -55,12 +56,20 @@ export default function Game() {
     setBubbles(initialBubbles);
     setNextBubbleColor(logic.getRandomColor(initialBubbles));
     setGameState('ready');
-  }, []);
+  }, [playStartSound, playMusic]);
+
+  const restartGame = useCallback(() => {
+    clearTimer();
+    stopMusic();
+    setGameState('prestart');
+  }, [stopMusic]);
 
   useEffect(() => {
-    restartGame();
-    return () => clearTimer();
-  }, [restartGame]);
+    return () => {
+        clearTimer();
+        stopMusic();
+    }
+  }, [stopMusic]);
 
   useEffect(() => {
     if (gameState === 'ready' || gameState === 'shooting') {
@@ -68,6 +77,7 @@ export default function Game() {
         setTimeLeft(prevTime => {
           if (prevTime <= 1) {
             clearTimer();
+            stopMusic();
             playGameOverSound();
             setGameState('timeOver');
             return 0;
@@ -79,7 +89,7 @@ export default function Game() {
       clearTimer();
     }
     return () => clearTimer();
-  }, [gameState, playGameOverSound]);
+  }, [gameState, playGameOverSound, stopMusic]);
 
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -149,9 +159,11 @@ export default function Game() {
       setTimeout(() => setFloatingScores(fs => fs.filter(f => f.id !== newFloatingScore.id)), 1000);
 
       if (finalBubbles.length === 0) {
+        stopMusic();
         playGameOverSound();
         setGameState('win');
       } else if (finalBubbles.some(b => b.gridRow !== undefined && b.gridRow >= GAME_OVER_ROW)) {
+        stopMusic();
         playGameOverSound();
         setGameState('gameOver');
       } else {
@@ -159,13 +171,14 @@ export default function Game() {
       }
     } else {
       if (newBubbles.some(b => b.gridRow !== undefined && b.gridRow >= GAME_OVER_ROW)) {
+        stopMusic();
         playGameOverSound();
         setGameState('gameOver');
       } else {
         setGameState('ready');
       }
     }
-  }, [bubbles, playBurstSound, playGameOverSound]);
+  }, [bubbles, playBurstSound, playGameOverSound, stopMusic]);
 
 
   useEffect(() => {
@@ -246,6 +259,16 @@ export default function Game() {
         onMouseMove={handleMouseMove}
         onClick={handleShoot}
       >
+        {gameState === 'prestart' && (
+            <div className="absolute inset-0 bg-background/50 flex items-center justify-center">
+                <div className="text-center p-8 bg-background rounded-lg shadow-2xl animate-pop-in">
+                    <h2 className="text-4xl font-bold text-primary mb-4">Get Ready...</h2>
+                    <Button onClick={startGame} size="lg" className="bg-accent hover:bg-accent/90">
+                        Start Game
+                    </Button>
+                </div>
+            </div>
+        )}
         {gameState === 'loading' && <div className="absolute inset-0 bg-background/50 flex items-center justify-center text-foreground">Loading...</div>}
 
         {bubbles.map(bubble => (
