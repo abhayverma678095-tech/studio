@@ -5,7 +5,7 @@ import * as Tone from 'tone';
 
 export function useGameSounds() {
   const synths = useRef<{ 
-    shoot?: Tone.Synth, 
+    shoot?: Tone.NoiseSynth, 
     burst?: Tone.NoiseSynth, 
     gameOver?: Tone.Synth,
     start?: Tone.Synth,
@@ -25,10 +25,13 @@ export function useGameSounds() {
 
     musicVolume.current = new Tone.Volume(-20).toDestination();
 
-    synths.current.shoot = new Tone.Synth({
-      oscillator: { type: 'triangle' },
-      envelope: { attack: 0.005, decay: 0.1, sustain: 0.3, release: 0.1 },
+    synths.current.shoot = new Tone.NoiseSynth({
+      noise: { type: 'white' },
+      envelope: { attack: 0.005, decay: 0.2, sustain: 0, release: 0.15 },
     }).toDestination();
+    if(synths.current.shoot) {
+        synths.current.shoot.volume.value = -10;
+    }
     
     synths.current.burst = new Tone.NoiseSynth({
         noise: { type: 'white' },
@@ -97,7 +100,7 @@ export function useGameSounds() {
 
   const playShootSound = useCallback(() => {
     initAudio().then(() => {
-        synths.current.shoot?.triggerAttackRelease('G5', '32n');
+        synths.current.shoot?.triggerAttackRelease('8n');
     });
   }, [initAudio]);
 
