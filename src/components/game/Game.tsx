@@ -142,7 +142,6 @@ export default function Game({ onGameEnd, musicEnabled }: GameProps) {
   const handleShoot = () => {
     if (gameState !== 'ready' || !availableBubbles[activeIndex]) return;
     
-    playShootSound();
     setGameState('shooting');
     const angleRad = (launcherAngle - 90) * (Math.PI / 180);
     
@@ -172,6 +171,7 @@ export default function Game({ onGameEnd, musicEnabled }: GameProps) {
   };
 
   const processTurn = useCallback(async (newBubble: Bubble) => {
+    playShootSound();
     const { snappedBubble, newBubbles } = logic.snapBubble(newBubble, bubbles);
     setBubbles(newBubbles);
 
@@ -221,7 +221,7 @@ export default function Game({ onGameEnd, musicEnabled }: GameProps) {
         setGameState('ready');
       }
     }
-  }, [bubbles, playBurstSound, playGameOverSound, playWinSound]);
+  }, [bubbles, playBurstSound, playGameOverSound, playWinSound, playShootSound]);
 
 
   useEffect(() => {
