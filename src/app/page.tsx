@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Game from '@/components/game/Game';
 import { Button } from '@/components/ui/button';
-import { Settings, HelpCircle, X } from 'lucide-react';
+import { Settings, HelpCircle, Moon, Sun } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
@@ -15,8 +15,23 @@ export default function Home() {
   const [showHelp, setShowHelp] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [musicEnabled, setMusicEnabled] = useState(true);
+  const [theme, setTheme] = useState('dark');
 
   const { playMusic, stopMusic, setMusicVolume } = useGameSounds();
+
+   useEffect(() => {
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    setTheme(savedTheme);
+  }, []);
+
+  useEffect(() => {
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+    localStorage.setItem('theme', theme);
+  }, [theme]);
 
   useEffect(() => {
     if (musicEnabled) {
@@ -36,6 +51,10 @@ export default function Home() {
   const handleGameEnd = () => {
     setGameStarted(false);
     stopMusic();
+  }
+
+  const toggleTheme = () => {
+    setTheme(prevTheme => (prevTheme === 'dark' ? 'light' : 'dark'));
   }
 
   return (
@@ -96,6 +115,13 @@ export default function Home() {
                  <div className="flex items-center space-x-2 py-4">
                     <Switch id="music-enabled" checked={musicEnabled} onCheckedChange={setMusicEnabled} />
                     <Label htmlFor="music-enabled">Music</Label>
+                </div>
+                <div className="flex items-center space-x-2 py-4">
+                    <Switch id="theme-toggle" checked={theme === 'dark'} onCheckedChange={toggleTheme} />
+                    <Label htmlFor="theme-toggle" className="flex items-center gap-2">
+                        {theme === 'dark' ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
+                        {theme === 'dark' ? 'Dark Mode' : 'Light Mode'}
+                    </Label>
                 </div>
             </DialogContent>
         </Dialog>
