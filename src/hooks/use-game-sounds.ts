@@ -9,11 +9,11 @@ export function useGameSounds() {
     burst?: Tone.NoiseSynth, 
     gameOver?: Tone.Synth,
     start?: Tone.Synth,
-    music?: Tone.MembraneSynth,
+    music?: Tone.PolySynth,
     win?: Tone.PolySynth
   }>({});
 
-  const loop = useRef<Tone.Loop | null>(null);
+  const loop = useRef<Tone.Sequence | null>(null);
 
   useEffect(() => {
     // Prevent memory leaks by disposing of existing synths and loops
@@ -40,30 +40,28 @@ export function useGameSounds() {
         envelope: { attack: 0.05, decay: 0.2, sustain: 0.3, release: 0.5 },
     }).toDestination();
     
-    synths.current.music = new Tone.MembraneSynth({
-      pitchDecay: 0.01,
-      octaves: 6,
-      oscillator: { type: "fmsine" },
-      envelope: { attack: 0.001, decay: 0.2, sustain: 0.01, release: 0.5 }
+    synths.current.music = new Tone.PolySynth(Tone.Synth, {
+      oscillator: { type: 'fmsine' },
+      envelope: { attack: 0.05, decay: 0.3, sustain: 0.1, release: 0.7 },
     }).toDestination();
-    synths.current.music.volume.value = -12; // Lower volume for background music
+    synths.current.music.volume.value = -18;
 
     synths.current.win = new Tone.PolySynth(Tone.Synth, {
       oscillator: { type: 'fatsawtooth' },
       envelope: { attack: 0.1, decay: 0.2, sustain: 0.5, release: 0.8 },
     }).toDestination();
 
-    const notes = ['C3', null, 'E3', null, 'G3', 'B3', 'C4', null];
-    let noteIndex = 0;
-    loop.current = new Tone.Loop(time => {
-        if(synths.current.music) {
-            const note = notes[noteIndex % notes.length];
-            if (note) {
-              synths.current.music.triggerAttackRelease(note, '8n', time);
-            }
-            noteIndex++;
-        }
-    }, '4n').start(0);
+    const melody = [
+      { time: '0:0', note: ['C3', 'E3', 'G3'], dur: '4n' },
+      { time: '0:2', note: ['G3', 'B3', 'D4'], dur: '4n' },
+      { time: '1:0', note: ['A3', 'C4', 'E4'], dur: '4n' },
+      { time: '1:2', note: ['F3', 'A3', 'C4'], dur: '4n' },
+    ];
+
+    loop.current = new Tone.Sequence((time, {note, dur}) => {
+      synths.current.music?.triggerAttackRelease(note, dur, time);
+    }, melody, '2m').start(0);
+
 
     return () => {
       Object.values(synths.current).forEach(synth => synth?.dispose());
