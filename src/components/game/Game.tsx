@@ -28,7 +28,7 @@ export default function Game() {
   const [nextBubbleColor, setNextBubbleColor] = useState<string>('');
   const [launcherAngle, setLauncherAngle] = useState<number>(0);
   const [score, setScore] = useState<number>(0);
-  const [gameState, setGameState] = useState<'loading' | 'ready' | 'shooting' | 'gameOver' | 'timeOver'>('loading');
+  const [gameState, setGameState] = useState<'loading' | 'ready' | 'shooting' | 'gameOver' | 'timeOver' | 'win'>('loading');
   const [floatingScores, setFloatingScores] = useState<FloatingScore[]>([]);
   const [timeLeft, setTimeLeft] = useState(GAME_DURATION);
 
@@ -148,7 +148,10 @@ export default function Game() {
       setFloatingScores(fs => [...fs, newFloatingScore]);
       setTimeout(() => setFloatingScores(fs => fs.filter(f => f.id !== newFloatingScore.id)), 1000);
 
-      if (finalBubbles.length === 0 || finalBubbles.some(b => b.gridRow !== undefined && b.gridRow >= GAME_OVER_ROW)) {
+      if (finalBubbles.length === 0) {
+        playGameOverSound();
+        setGameState('win');
+      } else if (finalBubbles.some(b => b.gridRow !== undefined && b.gridRow >= GAME_OVER_ROW)) {
         playGameOverSound();
         setGameState('gameOver');
       } else {
@@ -318,10 +321,11 @@ export default function Game() {
         ))}
         
         <GameOverDialog
-          isOpen={gameState === 'gameOver' || gameState === 'timeOver'}
+          isOpen={gameState === 'gameOver' || gameState === 'timeOver' || gameState === 'win'}
           score={score}
           onRestart={restartGame}
-          reason={gameState === 'timeOver' ? 'time' : 'lose'}
+          reason={gameState === 'win' ? 'win' : (gameState === 'timeOver' ? 'time' : 'lose')}
+          timeLeft={timeLeft}
         />
       </div>
     </div>

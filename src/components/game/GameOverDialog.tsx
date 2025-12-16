@@ -16,36 +16,53 @@ interface GameOverDialogProps {
   score: number;
   onRestart: () => void;
   reason: 'lose' | 'time' | 'win';
+  timeLeft: number;
 }
 
-export function GameOverDialog({ isOpen, score, onRestart, reason }: GameOverDialogProps) {
-  const titleText = reason === 'time' ? 'Time Out!' : 'Game Over!';
-  const description = reason === 'time'
-    ? 'You ran out of time!'
-    : `You scored ${score} points!`;
+export function GameOverDialog({ isOpen, score, onRestart, reason, timeLeft }: GameOverDialogProps) {
+  const getTitle = () => {
+    if (reason === 'win') return "🎉 Congratulations! 🎉";
+    if (reason === 'time') return "Time Out!";
+    return "Game Over!";
+  };
+  
+  const getDescription = () => {
+    const timeTaken = 10 * 60 - timeLeft;
+    const minutes = Math.floor(timeTaken / 60);
+    const seconds = timeTaken % 60;
+    const timeString = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+    if (reason === 'win') {
+      return (
+        <span>
+          You cleared all the bubbles in <span className="font-bold text-foreground">{timeString}</span>! Your final score is <span className="font-bold text-foreground text-xl mx-1">{score}</span>.
+        </span>
+      );
+    }
+    if (reason === 'time') {
+      return (
+        <span>
+          You ran out of time! Your final score is <span className="font-bold text-foreground text-xl mx-1">{score}</span>.
+        </span>
+      );
+    }
+    return (
+      <span>
+        You scored <span className="font-bold text-foreground text-xl mx-1">{score}</span> points!
+      </span>
+    );
+  };
+
 
   return (
     <AlertDialog open={isOpen}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle className="text-center text-3xl font-bold text-primary">
-            {titleText}
+            {getTitle()}
           </AlertDialogTitle>
           <AlertDialogDescription className="text-center text-lg">
-            {description}
-            {reason !== 'time' && (
-              <>
-                You scored
-                <span className="font-bold text-foreground text-xl mx-2">{score}</span>
-                points!
-              </>
-            )}
-            {reason === 'time' && (
-              <>
-                 Your final score is
-                <span className="font-bold text-foreground text-xl mx-2">{score}</span>.
-              </>
-            )}
+            {getDescription()}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
