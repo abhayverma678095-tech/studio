@@ -10,7 +10,8 @@ export function useGameSounds() {
     gameOver?: Tone.Synth,
     start?: Tone.Synth,
     music?: Tone.PolySynth,
-    win?: Tone.PolySynth
+    win?: Tone.PolySynth,
+    swap?: Tone.Synth,
   }>({});
 
   const loop = useRef<Tone.Sequence | null>(null);
@@ -51,20 +52,27 @@ export function useGameSounds() {
       envelope: { attack: 0.1, decay: 0.2, sustain: 0.5, release: 0.8 },
     }).toDestination();
 
-    const melody = [
-      { time: '0:0', note: 'C3', dur: '1m' },
-      { time: '0:1', note: 'E3', dur: '1m' },
-      { time: '0:2', note: 'G3', dur: '1m' },
-      { time: '0:3', note: 'B3', dur: '1m' },
-      { time: '1:0', note: 'D4', dur: '1m' },
-      { time: '1:1', note: 'G3', dur: '1m' },
-      { time: '1:2', note: 'E3', dur: '1m' },
-      { time: '1:3', note: 'C3', dur: '1m' },
-    ];
+    synths.current.swap = new Tone.Synth({
+      oscillator: { type: 'sine' },
+      envelope: { attack: 0.01, decay: 0.1, sustain: 0.1, release: 0.2 },
+    }).toDestination();
+    synths.current.swap.volume.value = -10;
 
+    const melody = [
+      {'time': '0:0', 'note': ['C4', 'E4', 'G4'], 'dur': '8n'},
+      {'time': '0:1', 'note': ['G4', 'B4', 'D5'], 'dur': '8n'},
+      {'time': '0:2', 'note': ['E4', 'G4', 'B4'], 'dur': '8n'},
+      {'time': '0:3', 'note': ['D4', 'F#4', 'A4'], 'dur': '8n'},
+      {'time': '1:0', 'note': ['C4', 'E4', 'G4'], 'dur': '8n'},
+      {'time': '1:1', 'note': ['G4', 'B4', 'D5'], 'dur': '8n'},
+      {'time': '1:2', 'note': ['A4', 'C5', 'E5'], 'dur': '4n'},
+    ];
+    
     loop.current = new Tone.Sequence((time, {note, dur}) => {
       synths.current.music?.triggerAttackRelease(note, dur, time);
     }, melody, '2m').start(0);
+    Tone.Transport.loop = true;
+    Tone.Transport.loopEnd = '2m';
 
 
     return () => {
@@ -123,6 +131,12 @@ export function useGameSounds() {
       });
   }, [initAudio]);
 
+  const playSwapSound = useCallback(() => {
+    initAudio().then(() => {
+        synths.current.swap?.triggerAttackRelease('A4', '16n');
+    });
+  }, [initAudio]);
+
   const playMusic = useCallback(() => {
     initAudio().then(() => {
         if(Tone.Transport.state !== 'started') {
@@ -137,5 +151,5 @@ export function useGameSounds() {
     }
   }, []);
 
-  return { playShootSound, playBurstSound, playGameOverSound, playStartSound, playMusic, stopMusic, playWinSound };
+  return { playShootSound, playBurstSound, playGameOverSound, playStartSound, playMusic, stopMusic, playWinSound, playSwapSound };
 }

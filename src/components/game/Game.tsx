@@ -5,7 +5,6 @@ import {
   GAME_WIDTH,
   GAME_HEIGHT,
   BUBBLE_RADIUS,
-  BUBBLE_COLORS,
   LAUNCHER_Y,
   BUBBLE_DIAMETER,
   POINTS_PER_BUBBLE,
@@ -17,7 +16,7 @@ import * as logic from '@/lib/game-logic';
 import type { Bubble, FloatingScore } from '@/lib/types';
 import { GameOverDialog } from './GameOverDialog';
 import { useGameSounds } from '@/hooks/use-game-sounds';
-import { ArrowRight, Disc3, TimerIcon } from 'lucide-react';
+import { ArrowRight, Disc3, Repeat, TimerIcon } from 'lucide-react';
 import { Button } from '../ui/button';
 
 const GAME_DURATION = 10 * 60; // 10 minutes in seconds
@@ -25,7 +24,8 @@ const GAME_DURATION = 10 * 60; // 10 minutes in seconds
 export default function Game() {
   const [bubbles, setBubbles] = useState<Bubble[]>([]);
   const [shootingBubble, setShootingBubble] = useState<Bubble | null>(null);
-  const [nextBubbleColor, setNextBubbleColor] = useState<string>('');
+  const [launcherBubble, setLauncherBubble] = useState<Bubble | null>(null);
+  const [nextBubble, setNextBubble] = useState<Bubble | null>(null);
   const [launcherAngle, setLauncherAngle] = useState<number>(0);
   const [score, setScore] = useState<number>(0);
   const [gameState, setGameState] = useState<'prestart' | 'loading' | 'ready' | 'shooting' | 'gameOver' | 'timeOver' | 'win'>('prestart');
@@ -35,7 +35,16 @@ export default function Game() {
   const gameAreaRef = useRef<HTMLDivElement>(null);
   const animationFrameId = useRef<number>();
   const timerIntervalId = useRef<NodeJS.Timeout>();
-  const { playShootSound, playBurstSound, playGameOverSound, playStartSound, stopMusic, playMusic, playWinSound } = useGameSounds();
+  const { playShootSound, playBurstSound, playGameOverSound, playStartSound, stopMusic, playMusic, playWinSound, playSwapSound } = useGameSounds();
+
+  const getNextBubble = useCallback((currentBubbles: Bubble[]): Bubble => {
+    return {
+      id: `next-${Date.now()}`,
+      x: 0,
+      y: 0,
+      color: logic.getRandomColor(currentBubbles.length > 0 ? currentBubbles : logic.generateInitialBubbles()),
+    };
+  }, []);
 
   const clearTimer = () => {
     if (timerIntervalId.current) {
@@ -54,9 +63,10 @@ export default function Game() {
     setTimeLeft(GAME_DURATION);
     const initialBubbles = logic.generateInitialBubbles();
     setBubbles(initialBubbles);
-    setNextBubbleColor(logic.getRandomColor(initialBubbles));
+    setLauncherBubble(getNextBubble(initialBubbles));
+    setNextBubble(getNextBubble(initialBubbles));
     setGameState('ready');
-  }, [playStartSound, playMusic]);
+  }, [playStartSound, playMusic, getNextBubble]);
 
   const restartGame = useCallback(() => {
     clearTimer();
@@ -108,21 +118,30 @@ export default function Game() {
   };
   
   const handleShoot = () => {
-    if (gameState !== 'ready') return;
+    if (gameState !== 'ready' || !launcherBubble) return;
     
     playShootSound();
     setGameState('shooting');
     const angleRad = (launcherAngle - 90) * (Math.PI / 180);
     
     setShootingBubble({
+      ...launcherBubble,
       id: Date.now(),
       x: GAME_WIDTH / 2,
       y: LAUNCHER_Y,
-      color: nextBubbleColor,
       vx: Math.cos(angleRad) * BUBBLE_SPEED,
       vy: Math.sin(angleRad) * BUBBLE_SPEED,
     });
-    setNextBubbleColor(logic.getRandomColor(bubbles));
+    
+    setLauncherBubble(nextBubble);
+    setNextBubble(getNextBubble(bubbles));
+  };
+  
+  const handleSwapBubbles = () => {
+    if (gameState !== 'ready') return;
+    playSwapSound();
+    setLauncherBubble(nextBubble);
+    setNextBubble(launcherBubble);
   };
 
   const processTurn = useCallback(async (newBubble: Bubble) => {
@@ -254,13 +273,13 @@ export default function Game() {
 
       <div
         ref={gameAreaRef}
-        className="relative bg-primary/5 shadow-inner overflow-hidden rounded-b-lg"
+        className="relative bg-primary/5 shadow-inner overflow-hidden rounded-b-lg cursor-pointer"
         style={{ width: GAME_WIDTH, height: GAME_HEIGHT }}
         onMouseMove={handleMouseMove}
         onClick={handleShoot}
       >
         {gameState === 'prestart' && (
-            <div className="absolute inset-0 bg-background/50 flex items-center justify-center">
+            <div className="absolute inset-0 bg-background/50 flex items-center justify-center cursor-default">
                 <div className="text-center p-8 bg-background rounded-lg shadow-2xl animate-pop-in">
                     <h2 className="text-4xl font-bold text-primary mb-4">Get Ready...</h2>
                     <Button onClick={startGame} size="lg" className="bg-accent hover:bg-accent/90">
@@ -269,7 +288,7 @@ export default function Game() {
                 </div>
             </div>
         )}
-        {gameState === 'loading' && <div className="absolute inset-0 bg-background/50 flex items-center justify-center text-foreground">Loading...</div>}
+        {gameState === 'loading' && <div className="absolute inset-0 bg-background/50 flex items-center justify-center text-foreground cursor-default">Loading...</div>}
 
         {bubbles.map(bubble => (
           <div
@@ -300,7 +319,7 @@ export default function Game() {
           />
         )}
         
-        {gameState === 'ready' && (
+        {gameState === 'ready' && launcherBubble && (
           <>
             <svg className="absolute inset-0 w-full h-full pointer-events-none">
                 <polyline points={trajectoryPoints} stroke="hsl(var(--accent))" strokeWidth="2" strokeDasharray="5,5" fill="none" />
@@ -326,10 +345,37 @@ export default function Game() {
                 top: LAUNCHER_Y - BUBBLE_RADIUS,
                 width: BUBBLE_DIAMETER,
                 height: BUBBLE_DIAMETER,
-                background: `radial-gradient(circle at 65% 35%, white, ${nextBubbleColor})`,
+                background: `radial-gradient(circle at 65% 35%, white, ${launcherBubble.color})`,
                 boxShadow: 'inset -2px -2px 5px rgba(0,0,0,0.3)',
               }}
             />
+
+            {nextBubble && (
+              <div className="absolute" style={{left: GAME_WIDTH / 2 - BUBBLE_DIAMETER * 3, top: LAUNCHER_Y - BUBBLE_RADIUS}}>
+                  <div
+                      className="rounded-full"
+                      style={{
+                          width: BUBBLE_DIAMETER,
+                          height: BUBBLE_DIAMETER,
+                          background: `radial-gradient(circle at 65% 35%, white, ${nextBubble.color})`,
+                          boxShadow: 'inset -2px -2px 5px rgba(0,0,0,0.3)',
+                      }}
+                  />
+                  <p className="text-xs text-center mt-1 text-primary">Next</p>
+              </div>
+            )}
+             <Button 
+                variant="ghost" 
+                size="icon" 
+                className="absolute text-accent hover:text-accent/80 hover:bg-transparent"
+                style={{left: GAME_WIDTH / 2 - BUBBLE_DIAMETER * 1.5, top: LAUNCHER_Y - BUBBLE_RADIUS}}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleSwapBubbles();
+                }}
+             >
+                <Repeat className="w-6 h-6" />
+            </Button>
           </>
         )}
         
