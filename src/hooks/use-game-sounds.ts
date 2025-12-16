@@ -41,10 +41,10 @@ export function useGameSounds() {
     }).toDestination();
     
     synths.current.music = new Tone.PolySynth(Tone.Synth, {
-      oscillator: { type: 'fmsine' },
-      envelope: { attack: 0.05, decay: 0.3, sustain: 0.1, release: 0.7 },
+      oscillator: { type: 'amtriangle' },
+      envelope: { attack: 0.1, decay: 0.3, sustain: 0.2, release: 1.2 },
     }).toDestination();
-    synths.current.music.volume.value = -18;
+    synths.current.music.volume.value = -20;
 
     synths.current.win = new Tone.PolySynth(Tone.Synth, {
       oscillator: { type: 'fatsawtooth' },
@@ -52,10 +52,14 @@ export function useGameSounds() {
     }).toDestination();
 
     const melody = [
-      { time: '0:0', note: ['C3', 'E3', 'G3'], dur: '4n' },
-      { time: '0:2', note: ['G3', 'B3', 'D4'], dur: '4n' },
-      { time: '1:0', note: ['A3', 'C4', 'E4'], dur: '4n' },
-      { time: '1:2', note: ['F3', 'A3', 'C4'], dur: '4n' },
+      { time: '0:0', note: 'C3', dur: '1m' },
+      { time: '0:1', note: 'E3', dur: '1m' },
+      { time: '0:2', note: 'G3', dur: '1m' },
+      { time: '0:3', note: 'B3', dur: '1m' },
+      { time: '1:0', note: 'D4', dur: '1m' },
+      { time: '1:1', note: 'G3', dur: '1m' },
+      { time: '1:2', note: 'E3', dur: '1m' },
+      { time: '1:3', note: 'C3', dur: '1m' },
     ];
 
     loop.current = new Tone.Sequence((time, {note, dur}) => {
