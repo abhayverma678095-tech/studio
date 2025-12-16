@@ -15,11 +15,15 @@ export function useGameSounds() {
   }>({});
 
   const loop = useRef<Tone.Sequence | null>(null);
+  const musicVolume = useRef<Tone.Volume | null>(null);
+
 
   useEffect(() => {
-    // Prevent memory leaks by disposing of existing synths and loops
     Object.values(synths.current).forEach(synth => synth?.dispose());
     loop.current?.dispose();
+    musicVolume.current?.dispose();
+
+    musicVolume.current = new Tone.Volume(-20).toDestination();
 
     synths.current.shoot = new Tone.Synth({
       oscillator: { type: 'triangle' },
@@ -44,8 +48,7 @@ export function useGameSounds() {
     synths.current.music = new Tone.PolySynth(Tone.Synth, {
       oscillator: { type: 'amtriangle' },
       envelope: { attack: 0.1, decay: 0.3, sustain: 0.2, release: 1.2 },
-    }).toDestination();
-    synths.current.music.volume.value = -20;
+    }).connect(musicVolume.current);
 
     synths.current.win = new Tone.PolySynth(Tone.Synth, {
       oscillator: { type: 'fatsawtooth' },
@@ -78,6 +81,7 @@ export function useGameSounds() {
     return () => {
       Object.values(synths.current).forEach(synth => synth?.dispose());
       loop.current?.dispose();
+      musicVolume.current?.dispose();
       if(Tone.Transport.state === 'started') {
         Tone.Transport.stop();
         Tone.Transport.cancel();
@@ -88,7 +92,6 @@ export function useGameSounds() {
   const initAudio = useCallback(async () => {
     if (Tone.context.state !== 'running') {
       await Tone.start();
-      console.log('Audio context started');
     }
   }, []);
 
@@ -151,5 +154,11 @@ export function useGameSounds() {
     }
   }, []);
 
-  return { playShootSound, playBurstSound, playGameOverSound, playStartSound, playMusic, stopMusic, playWinSound, playSwapSound };
+  const setMusicVolume = useCallback((volume: number) => {
+      if (musicVolume.current) {
+          musicVolume.current.volume.value = volume === -Infinity ? -Infinity : -20 + volume * 20;
+      }
+  }, []);
+
+  return { playShootSound, playBurstSound, playGameOverSound, playStartSound, playMusic, stopMusic, playWinSound, playSwapSound, setMusicVolume };
 }
