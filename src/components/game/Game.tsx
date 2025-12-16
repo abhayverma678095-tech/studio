@@ -17,8 +17,10 @@ import * as logic from '@/lib/game-logic';
 import type { Bubble, FloatingScore } from '@/lib/types';
 import { GameOverDialog } from './GameOverDialog';
 import { useGameSounds } from '@/hooks/use-game-sounds';
-import { ArrowRight, Disc3 } from 'lucide-react';
+import { ArrowRight, Disc3, TimerIcon } from 'lucide-react';
 import { Button } from '../ui/button';
+
+const GAME_DURATION = 10 * 60; // 10 minutes in seconds
 
 export default function Game() {
   const [bubbles, setBubbles] = useState<Bubble[]>([]);
@@ -26,18 +28,29 @@ export default function Game() {
   const [nextBubbleColor, setNextBubbleColor] = useState<string>('');
   const [launcherAngle, setLauncherAngle] = useState<number>(0);
   const [score, setScore] = useState<number>(0);
-  const [gameState, setGameState] = useState<'loading' | 'ready' | 'shooting' | 'gameOver'>('loading');
+  const [gameState, setGameState] = useState<'loading' | 'ready' | 'shooting' | 'gameOver' | 'timeOver'>('loading');
   const [floatingScores, setFloatingScores] = useState<FloatingScore[]>([]);
+  const [timeLeft, setTimeLeft] = useState(GAME_DURATION);
 
   const gameAreaRef = useRef<HTMLDivElement>(null);
   const animationFrameId = useRef<number>();
+  const timerIntervalId = useRef<NodeJS.Timeout>();
   const { playShootSound, playBurstSound, playGameOverSound } = useGameSounds();
 
+  const clearTimer = () => {
+    if (timerIntervalId.current) {
+      clearInterval(timerIntervalId.current);
+      timerIntervalId.current = undefined;
+    }
+  }
+
   const restartGame = useCallback(() => {
+    clearTimer();
     setGameState('loading');
     setScore(0);
     setFloatingScores([]);
     setShootingBubble(null);
+    setTimeLeft(GAME_DURATION);
     const initialBubbles = logic.generateInitialBubbles();
     setBubbles(initialBubbles);
     setNextBubbleColor(logic.getRandomColor(initialBubbles));
@@ -46,7 +59,28 @@ export default function Game() {
 
   useEffect(() => {
     restartGame();
+    return () => clearTimer();
   }, [restartGame]);
+
+  useEffect(() => {
+    if (gameState === 'ready' || gameState === 'shooting') {
+      timerIntervalId.current = setInterval(() => {
+        setTimeLeft(prevTime => {
+          if (prevTime <= 1) {
+            clearTimer();
+            playGameOverSound();
+            setGameState('timeOver');
+            return 0;
+          }
+          return prevTime - 1;
+        });
+      }, 1000);
+    } else {
+      clearTimer();
+    }
+    return () => clearTimer();
+  }, [gameState, playGameOverSound]);
+
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (gameState !== 'ready' || !gameAreaRef.current) return;
@@ -59,7 +93,7 @@ export default function Game() {
     let angle = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
 
     if (angle < -80) angle = -80;
-    if (angle > 80) angle = 80;
+    if (angle > 80) angle = -80;
     setLauncherAngle(angle);
   };
   
@@ -114,7 +148,7 @@ export default function Game() {
       setFloatingScores(fs => [...fs, newFloatingScore]);
       setTimeout(() => setFloatingScores(fs => fs.filter(f => f.id !== newFloatingScore.id)), 1000);
 
-      if (finalBubbles.some(b => b.gridRow !== undefined && b.gridRow >= GAME_OVER_ROW)) {
+      if (finalBubbles.length === 0 || finalBubbles.some(b => b.gridRow !== undefined && b.gridRow >= GAME_OVER_ROW)) {
         playGameOverSound();
         setGameState('gameOver');
       } else {
@@ -148,19 +182,16 @@ export default function Game() {
         x += vx;
         y += vy;
 
-        // Wall collision
         if (x - BUBBLE_RADIUS < 0 || x + BUBBLE_RADIUS > GAME_WIDTH) {
           vx = -vx;
           x += vx;
         }
-        // Top collision
         if (y - BUBBLE_RADIUS < 0) {
           y = BUBBLE_RADIUS;
           processTurn({ ...prev, x, y, vx, vy });
           return null;
         }
 
-        // Bubble collision
         for (const bubble of bubbles) {
           const dist = Math.hypot(x - bubble.x, y - bubble.y);
           if (dist < BUBBLE_DIAMETER) {
@@ -187,11 +218,21 @@ export default function Game() {
 
 
   const trajectoryPoints = logic.calculateTrajectory(launcherAngle, GAME_WIDTH, LAUNCHER_Y);
+  const formatTime = (seconds: number) => {
+    const minutes = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
+
 
   return (
     <div className="flex flex-col items-center">
       <div className="w-full flex justify-between items-center px-4 py-2 bg-primary/10 rounded-t-lg" style={{ width: GAME_WIDTH }}>
         <h2 className="text-lg font-bold text-primary">Score: {score}</h2>
+        <div className="flex items-center gap-2 text-lg font-bold text-primary">
+            <TimerIcon className="h-5 w-5" />
+            <span>{formatTime(timeLeft)}</span>
+        </div>
         <Button onClick={restartGame} variant="ghost" size="icon"><Disc3 className="h-6 w-6" /></Button>
       </div>
 
@@ -204,7 +245,6 @@ export default function Game() {
       >
         {gameState === 'loading' && <div className="absolute inset-0 bg-background/50 flex items-center justify-center text-foreground">Loading...</div>}
 
-        {/* Static Bubbles */}
         {bubbles.map(bubble => (
           <div
             key={bubble.id}
@@ -220,7 +260,6 @@ export default function Game() {
           />
         ))}
 
-        {/* Shooting Bubble */}
         {shootingBubble && (
           <div
             className="absolute rounded-full"
@@ -235,15 +274,12 @@ export default function Game() {
           />
         )}
         
-        {/* Launcher and Next Bubble */}
         {gameState === 'ready' && (
           <>
-            {/* Trajectory */}
             <svg className="absolute inset-0 w-full h-full pointer-events-none">
                 <polyline points={trajectoryPoints} stroke="hsl(var(--accent))" strokeWidth="2" strokeDasharray="5,5" fill="none" />
             </svg>
           
-            {/* Launcher Arrow */}
             <div
               className="absolute"
               style={{
@@ -257,7 +293,6 @@ export default function Game() {
              <ArrowRight className="w-8 h-8 text-accent" style={{transform: 'rotate(-90deg) translateX(30px)'}} />
             </div>
 
-            {/* Next Bubble */}
             <div
               className="absolute rounded-full"
               style={{
@@ -272,7 +307,6 @@ export default function Game() {
           </>
         )}
         
-        {/* Floating Scores */}
         {floatingScores.map(fs => (
           <div
             key={fs.id}
@@ -284,9 +318,10 @@ export default function Game() {
         ))}
         
         <GameOverDialog
-          isOpen={gameState === 'gameOver'}
+          isOpen={gameState === 'gameOver' || gameState === 'timeOver'}
           score={score}
           onRestart={restartGame}
+          reason={gameState === 'timeOver' ? 'time' : 'lose'}
         />
       </div>
     </div>

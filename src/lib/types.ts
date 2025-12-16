@@ -16,3 +16,5 @@ export interface FloatingScore {
   y: number;
   points: number;
 }
+
+export type GameOverReason = 'lose' | 'time' | 'win';
