@@ -9,12 +9,17 @@ export function useGameSounds() {
     burst?: Tone.NoiseSynth, 
     gameOver?: Tone.Synth,
     start?: Tone.Synth,
-    music?: Tone.Synth,
+    music?: Tone.MembraneSynth,
+    win?: Tone.PolySynth
   }>({});
 
   const loop = useRef<Tone.Loop | null>(null);
 
   useEffect(() => {
+    // Prevent memory leaks by disposing of existing synths and loops
+    Object.values(synths.current).forEach(synth => synth?.dispose());
+    loop.current?.dispose();
+
     synths.current.shoot = new Tone.Synth({
       oscillator: { type: 'triangle' },
       envelope: { attack: 0.005, decay: 0.1, sustain: 0.3, release: 0.1 },
@@ -35,27 +40,33 @@ export function useGameSounds() {
         envelope: { attack: 0.05, decay: 0.2, sustain: 0.3, release: 0.5 },
     }).toDestination();
     
-    synths.current.music = new Tone.Synth({
-      oscillator: { type: 'fmsquare', modulationType: 'sawtooth', modulationIndex: 3, harmonicity: 3.4 },
-      envelope: { attack: 0.001, decay: 0.1, sustain: 0.1, release: 0.1 }
+    synths.current.music = new Tone.MembraneSynth({
+      pitchDecay: 0.01,
+      octaves: 6,
+      oscillator: { type: "fmsine" },
+      envelope: { attack: 0.001, decay: 0.2, sustain: 0.01, release: 0.5 }
+    }).toDestination();
+    synths.current.music.volume.value = -12; // Lower volume for background music
+
+    synths.current.win = new Tone.PolySynth(Tone.Synth, {
+      oscillator: { type: 'fatsawtooth' },
+      envelope: { attack: 0.1, decay: 0.2, sustain: 0.5, release: 0.8 },
     }).toDestination();
 
-    const notes = ['C4', 'E4', 'G4', 'B4', 'C5', 'B4', 'G4', 'E4'];
+    const notes = ['C3', null, 'E3', null, 'G3', 'B3', 'C4', null];
     let noteIndex = 0;
     loop.current = new Tone.Loop(time => {
         if(synths.current.music) {
-            synths.current.music.triggerAttackRelease(notes[noteIndex % notes.length], '8n', time);
+            const note = notes[noteIndex % notes.length];
+            if (note) {
+              synths.current.music.triggerAttackRelease(note, '8n', time);
+            }
             noteIndex++;
         }
     }, '4n').start(0);
 
-
     return () => {
-      synths.current.shoot?.dispose();
-      synths.current.burst?.dispose();
-      synths.current.gameOver?.dispose();
-      synths.current.start?.dispose();
-      synths.current.music?.dispose();
+      Object.values(synths.current).forEach(synth => synth?.dispose());
       loop.current?.dispose();
       if(Tone.Transport.state === 'started') {
         Tone.Transport.stop();
@@ -71,25 +82,19 @@ export function useGameSounds() {
     }
   }, []);
 
-  const playSound = (synth: any, note?: string, duration?: Tone.Unit.Time) => {
+  const playShootSound = useCallback(() => {
     initAudio().then(() => {
-        if (note && duration) {
-            synth?.triggerAttackRelease(note, duration);
-        } else if (duration) {
-            synth?.triggerAttackRelease(duration);
-        }
+        synths.current.shoot?.triggerAttackRelease('G5', '32n');
     });
-  }
+  }, [initAudio]);
 
-  const playShootSound = () => {
-    playSound(synths.current.shoot, 'C5', '8n');
-  };
+  const playBurstSound = useCallback(() => {
+    initAudio().then(() => {
+        synths.current.burst?.triggerAttack('16n');
+    });
+  }, [initAudio]);
 
-  const playBurstSound = () => {
-    playSound(synths.current.burst, undefined, '16n');
-  };
-
-  const playGameOverSound = () => {
+  const playGameOverSound = useCallback(() => {
     initAudio().then(() => {
         const now = Tone.now();
         synths.current.gameOver?.triggerAttackRelease('C4', '8n', now);
@@ -97,15 +102,24 @@ export function useGameSounds() {
         synths.current.gameOver?.triggerAttackRelease('E3', '8n', now + 0.4);
         synths.current.gameOver?.triggerAttackRelease('C3', '4n', now + 0.6);
     });
-  };
+  }, [initAudio]);
+  
+  const playWinSound = useCallback(() => {
+    initAudio().then(() => {
+        const now = Tone.now();
+        synths.current.win?.triggerAttackRelease(['C4', 'E4', 'G4'], '4n', now);
+        synths.current.win?.triggerAttackRelease(['G4', 'B4', 'D5'], '4n', now + 0.4);
+        synths.current.win?.triggerAttackRelease(['C5', 'E5', 'G5'], '2n', now + 0.8);
+    });
+  }, [initAudio]);
 
-  const playStartSound = () => {
+  const playStartSound = useCallback(() => {
       initAudio().then(() => {
         const now = Tone.now();
         synths.current.start?.triggerAttackRelease('C5', '8n', now);
         synths.current.start?.triggerAttackRelease('G5', '8n', now + 0.2);
       });
-  }
+  }, [initAudio]);
 
   const playMusic = useCallback(() => {
     initAudio().then(() => {
@@ -117,10 +131,9 @@ export function useGameSounds() {
 
   const stopMusic = useCallback(() => {
     if(Tone.Transport.state === 'started') {
-        Tone.Transport.stop();
-        Tone.Transport.cancel();
+        Tone.Transport.pause();
     }
   }, []);
 
-  return { playShootSound, playBurstSound, playGameOverSound, playStartSound, playMusic, stopMusic };
+  return { playShootSound, playBurstSound, playGameOverSound, playStartSound, playMusic, stopMusic, playWinSound };
 }

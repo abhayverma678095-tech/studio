@@ -35,7 +35,7 @@ export default function Game() {
   const gameAreaRef = useRef<HTMLDivElement>(null);
   const animationFrameId = useRef<number>();
   const timerIntervalId = useRef<NodeJS.Timeout>();
-  const { playShootSound, playBurstSound, playGameOverSound, playStartSound, stopMusic, playMusic } = useGameSounds();
+  const { playShootSound, playBurstSound, playGameOverSound, playStartSound, stopMusic, playMusic, playWinSound } = useGameSounds();
 
   const clearTimer = () => {
     if (timerIntervalId.current) {
@@ -103,7 +103,7 @@ export default function Game() {
     let angle = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
 
     if (angle < -80) angle = -80;
-    if (angle > 80) angle = -80;
+    if (angle > 80) angle = 80;
     setLauncherAngle(angle);
   };
   
@@ -160,7 +160,7 @@ export default function Game() {
 
       if (finalBubbles.length === 0) {
         stopMusic();
-        playGameOverSound();
+        playWinSound();
         setGameState('win');
       } else if (finalBubbles.some(b => b.gridRow !== undefined && b.gridRow >= GAME_OVER_ROW)) {
         stopMusic();
@@ -178,7 +178,7 @@ export default function Game() {
         setGameState('ready');
       }
     }
-  }, [bubbles, playBurstSound, playGameOverSound, stopMusic]);
+  }, [bubbles, playBurstSound, playGameOverSound, stopMusic, playWinSound]);
 
 
   useEffect(() => {
