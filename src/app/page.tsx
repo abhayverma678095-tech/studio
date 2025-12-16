@@ -64,7 +64,7 @@ export default function Home() {
             </div>
 
             <p className="text-muted-foreground mt-2 text-base sm:text-lg max-w-md">
-            रंगों का मिलान करके बुलबुले फोड़ें और उच्च स्कोर प्राप्त करें!
+                Match colors to pop bubbles and get a high score!
             </p>
             <Button onClick={startGame} size="lg" className="mt-8 bg-accent hover:bg-accent/90 text-xl py-7 px-10 rounded-full shadow-lg transition-transform transform hover:scale-105">
                 Play Game
