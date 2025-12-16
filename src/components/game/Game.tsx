@@ -64,11 +64,19 @@ export default function Game({ onGameEnd, musicEnabled }: GameProps) {
     setFloatingScores([]);
     setShootingBubble(null);
     setTimeLeft(GAME_DURATION);
-    const initialBubbles = logic.generateInitialBubbles();
+    const initialBubbles = logic.generateInitialBubbles(GAME_HEIGHT); // Start bubbles at the bottom
     setBubbles(initialBubbles);
     setAvailableBubbles([getNextBubble(initialBubbles), getNextBubble(initialBubbles)]);
     setActiveIndex(0);
-    setGameState('ready');
+
+    // Animate bubbles moving up
+    setTimeout(() => {
+        setBubbles(logic.generateInitialBubbles()); // Move to final position
+    }, 100);
+
+    setTimeout(() => {
+      setGameState('ready');
+    }, 1000); // Wait for animation to finish
   }, [getNextBubble]);
 
 
@@ -300,7 +308,7 @@ export default function Game({ onGameEnd, musicEnabled }: GameProps) {
         {bubbles.map(bubble => (
           <div
             key={bubble.id}
-            className={`absolute rounded-full transition-transform duration-300 ${bubble.isPopping ? 'animate-pop' : ''}`}
+            className={`absolute rounded-full transition-all duration-1000 ease-out ${bubble.isPopping ? 'animate-pop' : ''}`}
             style={{
               left: bubble.x - BUBBLE_RADIUS,
               top: bubble.y - BUBBLE_RADIUS,
@@ -403,3 +411,5 @@ export default function Game({ onGameEnd, musicEnabled }: GameProps) {
     </div>
   );
 }
+
+    

@@ -15,7 +15,7 @@ export const getRandomColor = (existingBubbles: Bubble[]): string => {
   return distinctColors[Math.floor(Math.random() * distinctColors.length)];
 };
 
-export const generateInitialBubbles = (): Bubble[] => {
+export const generateInitialBubbles = (startY?: number): Bubble[] => {
   const bubbles: Bubble[] = [];
   for (let row = 0; row < 8; row++) {
     for (let col = 0; col < (row % 2 === 0 ? GRID_COLS : GRID_COLS - 1); col++) {
@@ -23,7 +23,7 @@ export const generateInitialBubbles = (): Bubble[] => {
       bubbles.push({
         id: `r${row}c${col}`,
         x,
-        y,
+        y: startY !== undefined ? startY : y,
         color: BUBBLE_COLORS[Math.floor(Math.random() * BUBBLE_COLORS.length)],
         gridRow: row,
         gridCol: col,
@@ -146,22 +146,22 @@ export const calculateTrajectory = (angle: number, gameWidth: number, launcherY:
     const endY = startY + Math.sin(angleRad) * 2000;
 
     let wallHitX, wallHitY, wall;
-    if (endX < 0) {
+    if (endX < BUBBLE_RADIUS) {
         wall = 'left';
-        wallHitY = startY + (0 - startX) * Math.tan(angleRad);
+        wallHitY = startY + (BUBBLE_RADIUS - startX) * Math.tan(angleRad);
         wallHitX = BUBBLE_RADIUS;
-    } else if (endX > gameWidth) {
+    } else if (endX > gameWidth - BUBBLE_RADIUS) {
         wall = 'right';
-        wallHitY = startY + (gameWidth - startX) * Math.tan(angleRad);
+        wallHitY = startY + (gameWidth - BUBBLE_RADIUS - startX) * Math.tan(angleRad);
         wallHitX = gameWidth - BUBBLE_RADIUS;
     } else {
         wallHitX = endX;
         wallHitY = endY;
     }
     
-    if (wallHitY < 0) {
+    if (wallHitY < BUBBLE_RADIUS) {
         wallHitY = BUBBLE_RADIUS;
-        wallHitX = startX + (0 - startY) / Math.tan(angleRad);
+        wallHitX = startX + (BUBBLE_RADIUS - startY) / Math.tan(angleRad);
         return `${startX},${startY} ${wallHitX},${wallHitY}`;
     }
 
@@ -173,13 +173,22 @@ export const calculateTrajectory = (angle: number, gameWidth: number, launcherY:
         const reflectedEndY = wallHitY + Math.sin(reflectedAngleRad) * 2000;
         
         let finalX = reflectedEndX, finalY = reflectedEndY;
-        if(reflectedEndY < 0) {
+        if(reflectedEndY < BUBBLE_RADIUS) {
             finalY = BUBBLE_RADIUS;
-            finalX = wallHitX + (0 - wallHitY) / Math.tan(reflectedAngleRad);
+            finalX = wallHitX + (BUBBLE_RADIUS - wallHitY) / Math.tan(reflectedAngleRad);
         }
+        
+        if (finalX < BUBBLE_RADIUS) {
+            finalX = BUBBLE_RADIUS;
+        } else if (finalX > gameWidth - BUBBLE_RADIUS) {
+            finalX = gameWidth - BUBBLE_RADIUS;
+        }
+
 
         points.push(`${finalX},${finalY}`);
     }
 
     return points.join(' ');
 };
+
+    
