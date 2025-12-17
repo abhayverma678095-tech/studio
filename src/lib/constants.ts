@@ -1,4 +1,4 @@
-export const BUBBLE_COLORS = ['#FF1744', '#2979FF', '#00E676', '#FFEA00', '#D500F9', '#FF9100']; // Red, Blue, Green, Yellow, Purple, Orange
+export const BUBBLE_COLORS = ['#C62828', '#F9A825', '#1565C0', '#2E7D32', '#C2185B']; // Dark Red, Dark Yellow, Dark Blue, Dark Green, Dark Pink
 export const BUBBLE_DIAMETER = 38;
 export const BUBBLE_RADIUS = BUBBLE_DIAMETER / 2;
 export const GRID_COLS = 12;
