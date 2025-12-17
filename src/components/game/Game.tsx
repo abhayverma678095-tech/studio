@@ -23,10 +23,9 @@ const GAME_DURATION = 10 * 60; // 10 minutes in seconds
 
 interface GameProps {
     onGameEnd: () => void;
-    musicEnabled: boolean;
 }
 
-export default function Game({ onGameEnd, musicEnabled }: GameProps) {
+export default function Game({ onGameEnd }: GameProps) {
   const [bubbles, setBubbles] = useState<Bubble[]>([]);
   const [shootingBubble, setShootingBubble] = useState<Bubble | null>(null);
   const [availableBubbles, setAvailableBubbles] = useState<(Bubble | null)[]>([]);
@@ -40,7 +39,7 @@ export default function Game({ onGameEnd, musicEnabled }: GameProps) {
   const gameAreaRef = useRef<HTMLDivElement>(null);
   const animationFrameId = useRef<number>();
   const timerIntervalId = useRef<NodeJS.Timeout>();
-  const { playShootSound, playBurstSound, playGameOverSound, playWinSound, playSwapSound, playMusic, stopMusic, setMusicVolume } = useGameSounds();
+  const { playShootSound, playBurstSound, playGameOverSound, playWinSound, playSwapSound } = useGameSounds();
 
   const getNextBubble = useCallback((currentBubbles: Bubble[]): Bubble => {
     return {
@@ -82,27 +81,13 @@ export default function Game({ onGameEnd, musicEnabled }: GameProps) {
 
   const restartGame = useCallback(() => {
     clearTimer();
-    stopMusic();
     onGameEnd();
-  }, [stopMusic, onGameEnd]);
+  }, [onGameEnd]);
 
   useEffect(() => {
     startGame();
   }, [startGame]);
   
-  useEffect(() => {
-    if (musicEnabled) {
-        setMusicVolume(0); // -20dB
-        playMusic();
-    } else {
-        setMusicVolume(-Infinity);
-        stopMusic();
-    }
-    return () => {
-        stopMusic();
-    }
-  }, [musicEnabled, playMusic, stopMusic, setMusicVolume]);
-
 
   useEffect(() => {
     if (gameState === 'ready' || gameState === 'shooting') {

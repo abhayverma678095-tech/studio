@@ -7,17 +7,13 @@ import { Settings, HelpCircle, Moon, Sun } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { useGameSounds } from '@/hooks/use-game-sounds';
 
 
 export default function Home() {
   const [gameStarted, setGameStarted] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
-  const [musicEnabled, setMusicEnabled] = useState(true);
   const [theme, setTheme] = useState('dark');
-
-  const { playMusic, stopMusic, setMusicVolume } = useGameSounds();
 
    useEffect(() => {
     const savedTheme = localStorage.getItem('theme') || 'dark';
@@ -33,24 +29,12 @@ export default function Home() {
     localStorage.setItem('theme', theme);
   }, [theme]);
 
-  useEffect(() => {
-    if (musicEnabled) {
-      setMusicVolume(0); // Corresponds to -20dB
-    } else {
-      setMusicVolume(-Infinity);
-    }
-  }, [musicEnabled, setMusicVolume]);
-
   const startGame = () => {
     setGameStarted(true);
-    if (musicEnabled) {
-        playMusic();
-    }
   }
 
   const handleGameEnd = () => {
     setGameStarted(false);
-    stopMusic();
   }
 
   const toggleTheme = () => {
@@ -70,7 +54,7 @@ export default function Home() {
         </div>
 
       {gameStarted ? (
-        <Game onGameEnd={handleGameEnd} musicEnabled={musicEnabled} />
+        <Game onGameEnd={handleGameEnd} />
       ) : (
         <div className="text-center flex flex-col items-center z-10 animate-pop-in">
             <div className="relative mb-4">
@@ -113,10 +97,6 @@ export default function Home() {
                 <DialogHeader>
                     <DialogTitle>Settings</DialogTitle>
                 </DialogHeader>
-                 <div className="flex items-center space-x-2 py-4">
-                    <Switch id="music-enabled" checked={musicEnabled} onCheckedChange={setMusicEnabled} />
-                    <Label htmlFor="music-enabled">Music</Label>
-                </div>
                 <div className="flex items-center space-x-2 py-4">
                     <Switch id="theme-toggle" checked={theme === 'dark'} onCheckedChange={toggleTheme} />
                     <Label htmlFor="theme-toggle" className="flex items-center gap-2">

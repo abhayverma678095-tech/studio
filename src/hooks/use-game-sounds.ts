@@ -9,21 +9,12 @@ export function useGameSounds() {
     burst?: Tone.NoiseSynth, 
     gameOver?: Tone.Synth,
     start?: Tone.Synth,
-    music?: Tone.PolySynth,
     win?: Tone.PolySynth,
     swap?: Tone.Synth,
   }>({});
 
-  const loop = useRef<Tone.Sequence | null>(null);
-  const musicVolume = useRef<Tone.Volume | null>(null);
-
-
   useEffect(() => {
     Object.values(synths.current).forEach(synth => synth?.dispose());
-    loop.current?.dispose();
-    musicVolume.current?.dispose();
-
-    musicVolume.current = new Tone.Volume(0).toDestination();
 
     synths.current.shoot = new Tone.NoiseSynth({
       noise: { type: 'white' },
@@ -48,11 +39,6 @@ export function useGameSounds() {
         envelope: { attack: 0.05, decay: 0.2, sustain: 0.3, release: 0.5 },
     }).toDestination();
     
-    synths.current.music = new Tone.PolySynth(Tone.Synth, {
-      oscillator: { type: 'amtriangle' },
-      envelope: { attack: 0.1, decay: 0.3, sustain: 0.2, release: 1.2 },
-    }).connect(musicVolume.current);
-
     synths.current.win = new Tone.PolySynth(Tone.Synth, {
       oscillator: { type: 'fatsawtooth' },
       envelope: { attack: 0.1, decay: 0.2, sustain: 0.5, release: 0.8 },
@@ -64,32 +50,8 @@ export function useGameSounds() {
     }).toDestination();
     synths.current.swap.volume.value = -10;
 
-    const melody = [
-      { time: '0:0', note: 'C4', dur: '4n' },
-      { time: '0:1', note: 'E4', dur: '4n' },
-      { time: '0:2', note: 'G4', dur: '4n' },
-      { time: '0:3', note: 'E4', dur: '4n' },
-      { time: '1:0', note: 'D4', dur: '4n' },
-      { time: '1:1', note: 'F4', dur: '4n' },
-      { time: '1:2', note: 'A4', dur: '4n' },
-      { time: '1:3', note: 'F4', dur: '4n' },
-    ];
-    
-    loop.current = new Tone.Sequence((time, {note, dur}) => {
-      synths.current.music?.triggerAttackRelease(note, dur, time);
-    }, melody, '2m').start(0);
-    Tone.Transport.loop = true;
-    Tone.Transport.loopEnd = '2m';
-
-
     return () => {
       Object.values(synths.current).forEach(synth => synth?.dispose());
-      loop.current?.dispose();
-      musicVolume.current?.dispose();
-      if(Tone.Transport.state === 'started') {
-        Tone.Transport.stop();
-        Tone.Transport.cancel();
-      }
     };
   }, []);
 
@@ -144,25 +106,5 @@ export function useGameSounds() {
     });
   }, [initAudio]);
 
-  const playMusic = useCallback(() => {
-    initAudio().then(() => {
-        if(Tone.Transport.state !== 'started') {
-            Tone.Transport.start();
-        }
-    });
-  }, [initAudio]);
-
-  const stopMusic = useCallback(() => {
-    if(Tone.Transport.state === 'started') {
-        Tone.Transport.pause();
-    }
-  }, []);
-
-  const setMusicVolume = useCallback((volume: number) => {
-      if (musicVolume.current) {
-          musicVolume.current.volume.value = volume;
-      }
-  }, []);
-
-  return { playShootSound, playBurstSound, playGameOverSound, playStartSound, playMusic, stopMusic, playWinSound, playSwapSound, setMusicVolume };
+  return { playShootSound, playBurstSound, playGameOverSound, playStartSound, playWinSound, playSwapSound };
 }
