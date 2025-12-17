@@ -14,7 +14,18 @@ export function useGameSounds() {
   }>({});
 
   useEffect(() => {
-    Object.values(synths.current).forEach(synth => synth?.dispose());
+    // Stop any playing sounds and dispose of old synths before creating new ones
+    Object.values(synths.current).forEach(synth => {
+      if (synth) {
+        if (synth instanceof Tone.PolySynth) {
+          synth.releaseAll();
+        } else if ('triggerRelease' in synth) {
+          // For mono synths, this isn't perfect but helps
+          synth.triggerRelease();
+        }
+        synth.dispose();
+      }
+    });
 
     synths.current.shoot = new Tone.NoiseSynth({
       noise: { type: 'white' },
@@ -41,8 +52,10 @@ export function useGameSounds() {
     
     synths.current.win = new Tone.PolySynth(Tone.Synth, {
       oscillator: { type: 'fatsawtooth' },
-      envelope: { attack: 0.1, decay: 0.2, sustain: 0.5, release: 0.8 },
+      envelope: { attack: 0.05, decay: 0.2, sustain: 0.5, release: 0.4 },
     }).toDestination();
+    synths.current.win.volume.value = -6;
+
 
     synths.current.swap = new Tone.Synth({
       oscillator: { type: 'sine' },
@@ -50,14 +63,27 @@ export function useGameSounds() {
     }).toDestination();
     synths.current.swap.volume.value = -10;
 
+    // Cleanup on component unmount
     return () => {
-      Object.values(synths.current).forEach(synth => synth?.dispose());
+      Object.values(synths.current).forEach(synth => {
+        if (synth) {
+          if (synth instanceof Tone.PolySynth) {
+            synth.releaseAll();
+          }
+          synth.dispose();
+        }
+      });
     };
   }, []);
 
   const initAudio = useCallback(async () => {
     if (Tone.context.state !== 'running') {
-      await Tone.start();
+      try {
+        await Tone.start();
+        console.log('Audio context started');
+      } catch (e) {
+        console.error('Could not start audio context', e);
+      }
     }
   }, []);
 
@@ -76,27 +102,38 @@ export function useGameSounds() {
   const playGameOverSound = useCallback(() => {
     initAudio().then(() => {
         const now = Tone.now();
-        synths.current.gameOver?.triggerAttackRelease('C4', '8n', now);
-        synths.current.gameOver?.triggerAttackRelease('G3', '8n', now + 0.2);
-        synths.current.gameOver?.triggerAttackRelease('E3', '8n', now + 0.4);
-        synths.current.gameOver?.triggerAttackRelease('C3', '4n', now + 0.6);
+        const synth = synths.current.gameOver;
+        if (synth) {
+            synth.triggerAttackRelease('C4', '8n', now);
+            synth.triggerAttackRelease('G3', '8n', now + 0.2);
+            synth.triggerAttackRelease('E3', '8n', now + 0.4);
+            synth.triggerAttackRelease('C3', '4n', now + 0.6);
+        }
     });
   }, [initAudio]);
   
   const playWinSound = useCallback(() => {
     initAudio().then(() => {
         const now = Tone.now();
-        synths.current.win?.triggerAttackRelease(['C4', 'E4', 'G4'], '4n', now);
-        synths.current.win?.triggerAttackRelease(['G4', 'B4', 'D5'], '4n', now + 0.4);
-        synths.current.win?.triggerAttackRelease(['C5', 'E5', 'G5'], '2n', now + 0.8);
+        const synth = synths.current.win;
+        if (synth) {
+            synth.triggerAttackRelease('C4', '16n', now);
+            synth.triggerAttackRelease('E4', '16n', now + 0.1);
+            synth.triggerAttackRelease('G4', '16n', now + 0.2);
+            synth.triggerAttackRelease('C5', '8n', now + 0.3);
+            synth.triggerAttackRelease(['E5', 'G5'], '4n', now + 0.4);
+        }
     });
   }, [initAudio]);
 
   const playStartSound = useCallback(() => {
       initAudio().then(() => {
         const now = Tone.now();
-        synths.current.start?.triggerAttackRelease('C5', '8n', now);
-        synths.current.start?.triggerAttackRelease('G5', '8n', now + 0.2);
+        const synth = synths.current.start;
+        if (synth) {
+            synth.triggerAttackRelease('C5', '8n', now);
+            synth.triggerAttackRelease('G5', '8n', now + 0.2);
+        }
       });
   }, [initAudio]);
 
