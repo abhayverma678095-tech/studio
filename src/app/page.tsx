@@ -59,7 +59,16 @@ export default function Home() {
 
   return (
     <main className="flex min-h-screen w-full flex-col items-center justify-center bg-gradient-to-br from-background to-primary/20 p-4 relative overflow-hidden">
-        <div className="absolute top-4 right-4 flex gap-2">
+        <div className="absolute bottom-0 left-0 w-full h-1/3 bg-gradient-to-t from-primary/30 to-transparent z-0">
+          <div 
+            className="absolute bottom-[-50px] left-[-10%] w-[120%] h-[150px] bg-primary/20 rounded-t-[100%] "
+          />
+          <div 
+            className="absolute bottom-[-20px] left-[50%] w-[100%] h-[120px] bg-primary/10 rounded-t-[100%] transform -translate-x-1/2"
+          />
+        </div>
+        
+        <div className="absolute top-4 right-4 flex gap-2 z-20">
             <Button variant="ghost" size="icon" onClick={() => setShowHelp(true)}>
                 <HelpCircle className="h-6 w-6 text-primary" />
             </Button>
