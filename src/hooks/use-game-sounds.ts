@@ -65,13 +65,14 @@ export function useGameSounds() {
     synths.current.swap.volume.value = -10;
 
     const melody = [
-        {'time': '0:0', 'note': ['C4', 'E4'], 'dur': '8n'},
-        {'time': '0:1', 'note': ['G4', 'B4'], 'dur': '8n'},
-        {'time': '0:2', 'note': ['E4', 'G4'], 'dur': '8n'},
-        {'time': '0:3', 'note': ['D4', 'F#4'], 'dur': '8n'},
-        {'time': '1:0', 'note': ['C4', 'E4'], 'dur': '8n'},
-        {'time': '1:1', 'note': ['G4', 'B4'], 'dur': '8n'},
-        {'time': '1:2', 'note': ['A4', 'C5'], 'dur': '4n'},
+      { time: '0:0', note: 'C4', dur: '4n' },
+      { time: '0:1', note: 'E4', dur: '4n' },
+      { time: '0:2', note: 'G4', dur: '4n' },
+      { time: '0:3', note: 'E4', dur: '4n' },
+      { time: '1:0', note: 'D4', dur: '4n' },
+      { time: '1:1', note: 'F4', dur: '4n' },
+      { time: '1:2', note: 'A4', dur: '4n' },
+      { time: '1:3', note: 'F4', dur: '4n' },
     ];
     
     loop.current = new Tone.Sequence((time, {note, dur}) => {
@@ -106,7 +107,7 @@ export function useGameSounds() {
 
   const playBurstSound = useCallback(() => {
     initAudio().then(() => {
-        synths.current.burst?.triggerAttack('16n');
+        synths.current.burst?.triggerAttack();
     });
   }, [initAudio]);
 
