@@ -42,7 +42,20 @@ export default function Home() {
   }
 
   return (
-    <main className="flex min-h-screen w-full flex-col items-center justify-center bg-gradient-to-br from-background to-primary/20 p-4 relative overflow-hidden">
+    <main className="flex min-h-screen w-full flex-col items-center justify-center p-4 relative overflow-hidden bg-gray-900">
+        <div className="absolute inset-0 bg-gradient-to-b from-gray-900 to-indigo-900 opacity-80"></div>
+        <div 
+          className="absolute bottom-0 left-0 w-full h-1/2 bg-no-repeat bg-bottom bg-contain" 
+          style={{backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%23111827' fill-opacity='1' d='M0,224L48,208C96,192,192,160,288,165.3C384,171,480,213,576,208C672,203,768,149,864,138.7C960,128,1056,160,1152,165.3C1248,171,1344,149,1392,138.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E")`}}
+        ></div>
+         <div 
+          className="absolute bottom-0 left-0 w-full h-2/3 bg-no-repeat bg-bottom bg-contain" 
+          style={{backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%231f2937' fill-opacity='0.8' d='M0,256L60,234.7C120,213,240,171,360,165.3C480,160,600,192,720,186.7C840,181,960,139,1080,128C1200,117,1320,139,1380,149.3L1440,160L1440,320L1380,320C1320,320,1200,320,1080,320C960,320,840,320,720,320C600,320,480,320,360,320C240,320,120,320,60,320L0,320Z'%3E%3C/path%3E%3C/svg%3E")`}}
+        ></div>
+
+        <div id="stars" className="absolute top-0 left-0 w-full h-full" />
+        <div id="stars2" className="absolute top-0 left-0 w-full h-full" />
+        <div id="stars3" className="absolute top-0 left-0 w-full h-full" />
         
         <div className="absolute top-4 right-4 flex gap-2 z-20">
             <Button variant="ghost" size="icon" onClick={() => setShowHelp(true)}>
@@ -106,7 +119,6 @@ export default function Home() {
                 </div>
             </DialogContent>
         </Dialog>
-
     </main>
   );
 }

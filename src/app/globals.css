@@ -86,3 +86,53 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+/* Starry night background */
+@function random_range($min, $max) {
+  $rand: random();
+  $random_range: $min + floor($rand * (($max - $min) + 1));
+  @return $random_range;
+}
+
+.stars {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(0deg);
+}
+
+@keyframes anim-star {
+  from {
+    transform: translateY(0px);
+  }
+  to {
+    transform: translateY(-2000px);
+  }
+}
+
+
+#stars {
+  width: 1px;
+  height: 1px;
+  background: transparent;
+  box-shadow: 792px 1461px #FFF, 1726px 1482px #FFF, 1288px 363px #FFF, 1406px 145px #FFF, 1493px 803px #FFF, 1084px 1438px #FFF, 148px 1018px #FFF, 835px 1238px #FFF, 4px 620px #FFF, 1069px 1354px #FFF, 1039px 1198px #FFF, 1629px 129px #FFF, 477px 1490px #FFF, 853px 432px #FFF, 1162px 1204px #FFF, 765px 1433px #FFF, 597px 1135px #FFF, 1430px 107px #FFF, 617px 878px #FFF, 1374px 1420px #FFF, 839px 744px #FFF, 483px 1192px #FFF, 1010px 1190px #FFF, 1076px 143px #FFF, 1100px 1162px #FFF, 1693px 1060px #FFF, 1439px 1292px #FFF, 715px 1251px #FFF, 70px 1269px #FFF, 113px 982px #FFF, 84px 102px #FFF, 91px 74px #FFF, 146px 1171px #FFF, 629px 1485px #FFF, 1878px 1248px #FFF, 746px 112px #FFF, 122px 1421px #FFF, 1391px 376px #FFF, 899px 1332px #FFF, 755px 1399px #FFF, 1417px 1311px #FFF, 198px 1030px #FFF, 545px 1324px #FFF, 1756px 1326px #FFF, 246px 1445px #FFF, 1437px 1438px #FFF, 88px 1007px #FFF, 1856px 1259px #FFF, 1148px 369px #FFF, 1735px 233px #FFF, 943px 1493px #FFF, 1545px 828px #FFF, 863px 1430px #FFF, 736px 973px #FFF, 1321px 1128px #FFF, 321px 1152px #FFF, 1383px 1476px #FFF, 1827px 1409px #FFF, 1029px 1025px #FFF, 1655px 1361px #FFF, 444px 1335px #FFF, 184px 1129px #FFF, 1679px 694px #FFF, 1888px 1496px #FFF, 1146px 337px #FFF, 1109px 1309px #FFF, 144px 1439px #FFF, 1819px 748px #FFF, 1205px 135px #FFF, 831px 406px #FFF, 1449px 247px #FFF, 1833px 1414px #FFF, 1475px 1492px #FFF, 1269px 966px #FFF, 1025px 955px #FFF, 939px 1095px #FFF, 1459px 1255px #FFF, 273px 1149px #FFF, 1248px 231px #FFF, 888px 1362px #FFF, 607px 1075px #FFF, 459px 956px #FFF, 786px 873px #FFF, 1805px 791px #FFF, 1315px 331px #FFF, 209px 1338px #FFF, 1599px 1193px #FFF, 506px 1102px #FFF, 1761px 839px #FFF, 1111px 1030px #FFF, 1319px 1239px #FFF, 1285px 1495px #FFF, 563px 935px #FFF, 506px 1354px #FFF, 803px 906px #FFF, 1695px 1237px #FFF;
+  animation: anim-star 50s linear infinite;
+}
+
+#stars2 {
+  width: 2px;
+  height: 2px;
+  background: transparent;
+  box-shadow: 1115px 1033px #FFF, 706px 1029px #FFF, 1234px 1472px #FFF, 1603px 1033px #FFF, 1095px 1200px #FFF, 1807px 1168px #FFF, 153px 132px #FFF, 1354px 1228px #FFF, 693px 839px #FFF, 730px 1009px #FFF, 1305px 1399px #FFF, 1693px 1215px #FFF, 1625px 1380px #FFF, 1008px 653px #FFF, 631px 1324px #FFF, 1426px 1058px #FFF, 1135px 969px #FFF, 1718px 1446px #FFF, 1089px 133px #FFF, 1219px 1133px #FFF, 145px 356px #FFF, 320px 426px #FFF, 1331px 54px #FFF, 1528px 1030px #FFF, 439px 244px #FFF, 1858px 1319px #FFF, 1836px 1479px #FFF, 56px 1406px #FFF, 1891px 1204px #FFF, 1184px 1435px #FFF, 61px 149px #FFF, 1356px 735px #FFF, 1528px 213px #FFF, 1198px 973px #FFF, 1225px 1349px #FFF, 1651px 717px #FFF, 1837px 229px #FFF, 1344px 522px #FFF, 1603px 1215px #FFF, 1799px 1084px #FFF, 1107px 209px #FFF, 888px 36px #FFF, 1163px 1439px #FFF, 132px 1401px #FFF, 130px 1020px #FFF, 1820px 1162px #FFF, 344px 1259px #FFF, 219px 1201px #FFF, 1616px 871px #FFF, 1121px 881px #FFF, 83px 1111px #FFF, 1699px 1210px #FFF, 1259px 138px #FFF, 1313px 1279px #FFF, 1634px 1329px #FFF, 1139px 1245px #FFF, 1116px 129px #FFF, 1338px 1494px #FFF, 360px 1421px #FFF, 1023px 70px #FFF, 1531px 1323px #FFF, 1291px 965px #FFF, 100px 1138px #FFF, 1307px 1135px #FFF, 149px 22px #FFF, 1845px 1344px #FFF, 1018px 1144px #FFF, 1810px 1430px #FFF, 1436px 827px #FFF, 33px 446px #FFF, 1729px 1028px #FFF, 1289px 1318px #FFF, 1499px 1400px #FFF, 915px 1306px #FFF, 1891px 1307px #FFF, 109px 116px #FFF, 1515px 1334px #FFF, 749px 1278px #FFF, 1177px 852px #FFF, 1122px 104px #FFF, 1801px 1445px #FFF, 1391px 1170px #FFF, 1096px 1475px #FFF, 989px 1409px #FFF, 502px 254px #FFF, 1761px 373px #FFF, 135px 233px #FFF, 1060px 1043px #FFF;
+  animation: anim-star 100s linear infinite;
+}
+
+#stars3 {
+  width: 3px;
+  height: 3px;
+  background: transparent;
+  box-shadow: 1726px 1284px #FFF, 377px 534px #FFF, 929px 1032px #FFF, 1150px 134px #FFF, 1727px 1450px #FFF, 1805px 1032px #FFF, 1456px 1035px #FFF, 1109px 1074px #FFF, 485px 149px #FFF, 1431px 1228px #FFF, 1225px 731px #FFF, 381px 1494px #FFF, 1025px 899px #FFF, 834px 1022px #FFF, 1730px 1089px #FFF, 1399px 1083px #FFF, 1278px 1087px #FFF, 1868px 1188px #FFF, 1009px 1095px #FFF, 124px 505px #FFF, 371px 93px #FFF, 83px 1256px #FFF, 185px 121px #FFF, 936px 97px #FFF, 1068px 317px #FFF, 1404px 501px #FFF, 1111px 871px #FFF, 1690px 1416px #FFF, 840px 1361px #FFF, 137px 1030px #FFF, 241px 1449px #FFF, 1342px 1047px #FFF, 135px 1152px #FFF, 1696px 21px #FFF, 569px 1215px #FFF, 1877px 843px #FFF, 924px 1491px #FFF, 1400px 1224px #FFF, 1198px 1146px #FFF, 1300px 321px #FFF, 1512px 1437px #FFF, 544px 1120px #FFF, 129px 233px #FFF, 1709px 1116px #FFF, 1197px 102px #FFF, 107px 1435px #FFF, 1341px 1010px #FFF, 1523px 1105px #FFF, 401px 873px #FFF, 893px 1045px #FFF, 131px 1238px #FFF, 706px 1488px #FFF, 1880px 1348px #FFF, 1526px 1419px #FFF, 1034px 1358px #FFF, 1319px 223px #FFF, 1121px 1082px #FFF, 1141px 1403px #FFF, 621px 1357px #FFF, 1056px 1186px #FFF, 90px 1291px #FFF, 1851px 1389px #FFF, 149px 1178px #FFF, 893px 1109px #FFF, 1686px 819px #FFF, 1161px 75px #FFF, 1658px 129px #FFF, 488px 1133px #FFF, 1237px 209px #FFF, 1269px 926px #FFF, 899px 1408px #FFF, 642px 1307px #FFF, 1225px 1059px #FFF, 755px 1193px #FFF, 426px 147px #FFF, 1129px 1423px #FFF, 1572px 1299px #FFF, 1104px 1225px #FFF, 1184px 131px #FFF, 747px 1105px #FFF, 693px 861px #FFF, 1610px 1393px #FFF, 1649px 1492px #FFF, 1114px 1296px #FFF, 1712px 122px #FFF, 1344px 1106px #FFF, 549px 131px #FFF, 843px 100px #FFF;
+  animation: anim-star 150s linear infinite;
+}
